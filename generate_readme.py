@@ -268,8 +268,8 @@ def process_directory(package_dir: str, dry_run: bool = False, verbose: bool = F
                 has_changes, diff_output = diff_text(content, updated_content, "README.md")
 
                 if has_changes:
-                    with open(readme_path, "w", encoding="utf-8") as f:
-                        f.write(updated_content)
+                    from file_utils import write_text
+                    write_text(readme_path, updated_content)
                     print(f"README.md:")
                     print(format_diff_output(diff_output))
                 else:
@@ -289,8 +289,8 @@ def process_directory(package_dir: str, dry_run: bool = False, verbose: bool = F
                 print(format_diff_output(new_diff))
             else:
                 from diff_utils import diff_text, format_diff_output, status_created
-                with open(readme_path, "w", encoding="utf-8") as f:
-                    f.write(new_content)
+                from file_utils import write_text
+                write_text(readme_path, new_content)
 
                 print(status_created("README.md"))
                 # Show full content as diff (all + lines)

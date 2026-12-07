@@ -419,6 +419,44 @@ run_test fail "generate unknown type fails" tpack generate badtype "$WORKDIR"
 
 cleanup_workdir "$WORKDIR"
 
+# --- Decorator detection: Module contributes, Context depends ---
+echo ""
+echo "decorator detection:"
+WORKDIR_DEC="$(mktemp -d)"
+cat > "$WORKDIR_DEC/sample.py" << 'PYEOF'
+from talon import Context, Module
+
+mod = Module()
+ctx = Context()
+
+@mod.action
+def tpack_dec_action():
+    """Module action"""
+
+@mod.capture(rule="hello")
+def tpack_dec_capture(m) -> str:
+    return "hello"
+
+@ctx.action("user.tpack_dec_other_action")
+def tpack_dec_other_action():
+    pass
+
+@ctx.capture("user.tpack_dec_other_capture", rule="world")
+def tpack_dec_other_capture(m) -> str:
+    return "world"
+PYEOF
+run_test pass "tpack generates files for decorators" tpack --yes "$WORKDIR_DEC"
+check_entity() {
+    "$PYTHON" -c 'import json, sys; m = json.load(open(sys.argv[1])); sys.exit(sys.argv[4] not in m.get(sys.argv[2], {}).get(sys.argv[3], []))' "$WORKDIR_DEC/manifest.json" "$@"
+}
+run_test pass "@mod.action contributes" check_entity contributes actions user.tpack_dec_action
+run_test pass "@mod.capture(rule=...) contributes" check_entity contributes captures user.tpack_dec_capture
+run_test pass "@ctx.action(path) depends" check_entity depends actions user.tpack_dec_other_action
+run_test fail "@ctx.action(path) does not contribute" check_entity contributes actions user.tpack_dec_other_action
+run_test pass "@ctx.capture(path) depends" check_entity depends captures user.tpack_dec_other_capture
+run_test fail "@ctx.capture(path) does not contribute" check_entity contributes captures user.tpack_dec_other_capture
+cleanup_workdir "$WORKDIR_DEC"
+
 # --- Workflow Auto-Release Visibility Checks ---
 echo ""
 echo "workflow-auto-release visibility checks:"

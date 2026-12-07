@@ -111,15 +111,14 @@ if _duplicate:
         else:
             print(status_no_change("_duplicate_check.py"))
     else:
+        from file_utils import write_text
         if not file_exists:
-            with open(output_path, 'w', encoding='utf-8') as f:
-                f.write(file_content)
+            write_text(output_path, file_content)
             print(status_created("_duplicate_check.py"))
             _, new_diff = diff_text("", file_content, "_duplicate_check.py")
             print(format_diff_output(new_diff))
         elif has_changes:
-            with open(output_path, 'w', encoding='utf-8') as f:
-                f.write(file_content)
+            write_text(output_path, file_content)
             print(f"_duplicate_check.py:")
             print(format_diff_output(diff_output))
         else:

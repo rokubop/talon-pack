@@ -105,8 +105,8 @@ def update_readme(readme_path: Path, manifest: dict, dry_run: bool = False, show
             print(format_diff_output(diff_output))
 
     if not dry_run:
-        with open(readme_path, "w", encoding="utf-8") as f:
-            f.write(updated_content)
+        from file_utils import write_text
+        write_text(readme_path, updated_content)
 
     return "updated"
 

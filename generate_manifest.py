@@ -236,20 +236,21 @@ class EntityVisitor(ParentNodeVisitor):
                         if full_action_name not in self.all_entities.contributes.actions:
                             self.all_entities.contributes.actions.add(full_action_name)
 
-            # function directly decorated with action or capture
+            # function directly decorated with action or capture.
+            # A positional path string means Context, which implements an
+            # existing entity: @ctx.action("user.x"), @ctx.capture("user.x", rule=...).
+            # Module never takes one: @mod.action, @mod.capture(rule=...).
             for dec in node.decorator_list:
-                if isinstance(dec, ast.Call) and isinstance(dec.func, ast.Attribute):
-                    # @mod.action("full.action.name")
-                    if dec.func.attr == 'action' and isinstance(dec.args[0], ast.Constant):
-                        # Assume full action name is already provided in the decorator
-                        full_action_name = dec.args[0].value
-                        if full_action_name not in self.all_entities.contributes.actions:
-                            self.all_entities.contributes.actions.add(full_action_name)
-                    # @mod.capture(rule="...")
-                    elif dec.func.attr == 'capture':
-                        full_capture_name = f"user.{node.name}"
-                        if full_capture_name not in self.all_entities.contributes.captures:
-                            self.all_entities.contributes.captures.add(full_capture_name)
+                call = dec if isinstance(dec, ast.Call) else None
+                func = call.func if call else dec
+                if not isinstance(func, ast.Attribute) or func.attr not in ('action', 'capture'):
+                    continue
+                kind = 'actions' if func.attr == 'action' else 'captures'
+                path = call.args[0] if call and call.args else None
+                if isinstance(path, ast.Constant) and isinstance(path.value, str):
+                    getattr(self.all_entities.depends, kind).add(path.value)
+                else:
+                    getattr(self.all_entities.contributes, kind).add(f"user.{node.name}")
 
         except Exception as e:
             print(f"Error processing function definition: {e}")
@@ -1161,8 +1162,8 @@ def check_version_action(namespace: str, contributes: Entities, version_check: b
 
 def update_manifest(package_dir: str, manifest_data) -> None:
     manifest_path = os.path.join(package_dir, 'manifest.json')
-    with open(manifest_path, 'w', encoding='utf-8') as f:
-        json.dump(manifest_data, f, indent=2, ensure_ascii=False)
+    from file_utils import write_json
+    write_json(manifest_path, manifest_data, indent=2, ensure_ascii=False)
 
 def prune_empty_arrays(data):
     """
