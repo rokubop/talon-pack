@@ -89,6 +89,8 @@ CONFIG_PATH = SCRIPT_DIR / "tpack.config.json"
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+from file_utils import write_text
+
 def check_local_changes(directory: Path, include_commits_ahead: bool = False) -> str | None:
     """Check if the git repo has uncommitted changes (and optionally commits ahead of remote).
     Returns a warning message string, or None if clean."""
@@ -164,8 +166,7 @@ def version_command(bump_type: str, directory: Path, dry_run: bool = False) -> b
             print(format_diff_output(diff_output))
 
         if not dry_run:
-            with open(manifest_path, 'w', encoding='utf-8') as f:
-                f.write(new_content)
+            write_text(manifest_path, new_content)
 
             # Update shields if not explicitly disabled (version badge needs updating)
             if manifest.get('_generatorShields', True):
@@ -229,8 +230,7 @@ def status_command(new_status: str | None, directory: Path, dry_run: bool = Fals
             print(format_diff_output(diff_output))
 
         if not dry_run:
-            with open(manifest_path, 'w', encoding='utf-8') as f:
-                f.write(new_content)
+            write_text(manifest_path, new_content)
 
             # Update shields if not explicitly disabled (status badge needs updating)
             if manifest.get('_generatorShields', True):
@@ -310,8 +310,7 @@ def platform_command(action: str | None, platform_names: list[str] | None, direc
                 print(format_diff_output(diff_output))
 
             if not dry_run:
-                with open(manifest_path, 'w', encoding='utf-8') as f:
-                    f.write(new_content)
+                write_text(manifest_path, new_content)
                 print(f"{GREEN}Added {', '.join(added)} to platforms{RESET}")
             else:
                 print(f"{DIM}(dry run - no files modified){RESET}")
@@ -347,8 +346,7 @@ def platform_command(action: str | None, platform_names: list[str] | None, direc
                 print(format_diff_output(diff_output))
 
             if not dry_run:
-                with open(manifest_path, 'w', encoding='utf-8') as f:
-                    f.write(new_content)
+                write_text(manifest_path, new_content)
                 print(f"{GREEN}Removed {', '.join(platform_names)} from platforms{RESET}")
             else:
                 print(f"{DIM}(dry run - no files modified){RESET}")
@@ -405,8 +403,7 @@ def duplicate_check_command(value: bool | None, directory: Path, dry_run: bool =
             print(format_diff_output(diff_output))
 
         if not dry_run:
-            with open(manifest_path, 'w', encoding='utf-8') as f:
-                f.write(new_content)
+            write_text(manifest_path, new_content)
 
             # Regenerate _version.py to include/remove duplicate check
             run_generator("generate_version.py", str(directory), ["--force"])
@@ -1574,8 +1571,7 @@ def sync_command(dep_name: str | None, directory: Path, dry_run: bool = False, s
             print(format_diff_output(diff_output))
 
         if not dry_run:
-            with open(manifest_path, 'w', encoding='utf-8') as f:
-                f.write(new_content)
+            write_text(manifest_path, new_content)
 
             # Regenerate readme and shields if needed
             readme_path = directory / "README.md"
@@ -1828,8 +1824,7 @@ def pip_command(action: str, package_spec: str | None, directory: Path, dry_run:
                 print(format_diff_output(diff_output))
 
             if not dry_run:
-                with open(manifest_path, 'w', encoding='utf-8') as f:
-                    f.write(new_content)
+                write_text(manifest_path, new_content)
                 print(f"{GREEN}Added {name} to pipDependencies{RESET}")
             else:
                 print(f"{DIM}(dry run - no files modified){RESET}")
@@ -1872,8 +1867,7 @@ def pip_command(action: str, package_spec: str | None, directory: Path, dry_run:
                 print(format_diff_output(diff_output))
 
             if not dry_run:
-                with open(manifest_path, 'w', encoding='utf-8') as f:
-                    f.write(new_content)
+                write_text(manifest_path, new_content)
                 print(f"{GREEN}Removed {package_spec} from pipDependencies{RESET}")
             else:
                 print(f"{DIM}(dry run - no files modified){RESET}")
@@ -2021,8 +2015,7 @@ def deps_modify_command(action: str, package_spec: str | None, directory: Path, 
 
             flag_label = " (optional)" if optional else " (dev)" if dev else ""
             if not dry_run:
-                with open(manifest_path, 'w', encoding='utf-8') as f:
-                    f.write(new_content)
+                write_text(manifest_path, new_content)
                 print(f"{GREEN}Added {name} to dependencies{flag_label}{RESET}")
             else:
                 print(f"{DIM}(dry run - no files modified){RESET}")
@@ -2062,8 +2055,7 @@ def deps_modify_command(action: str, package_spec: str | None, directory: Path, 
                 print(format_diff_output(diff_output))
 
             if not dry_run:
-                with open(manifest_path, 'w', encoding='utf-8') as f:
-                    f.write(new_content)
+                write_text(manifest_path, new_content)
                 print(f"{GREEN}Removed {package_spec} from dependencies{RESET}")
             else:
                 print(f"{DIM}(dry run - no files modified){RESET}")
@@ -2136,8 +2128,7 @@ def deps_modify_command(action: str, package_spec: str | None, directory: Path, 
                 print(format_diff_output(diff_output))
 
             if not dry_run:
-                with open(manifest_path, 'w', encoding='utf-8') as f:
-                    f.write(new_content)
+                write_text(manifest_path, new_content)
                 print(f"{GREEN}Updated {package_spec}: {', '.join(changes)}{RESET}")
             else:
                 print(f"{DIM}(dry run - no files modified){RESET}")

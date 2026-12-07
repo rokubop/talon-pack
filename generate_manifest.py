@@ -1161,8 +1161,8 @@ def check_version_action(namespace: str, contributes: Entities, version_check: b
 
 def update_manifest(package_dir: str, manifest_data) -> None:
     manifest_path = os.path.join(package_dir, 'manifest.json')
-    with open(manifest_path, 'w', encoding='utf-8') as f:
-        json.dump(manifest_data, f, indent=2, ensure_ascii=False)
+    from file_utils import write_json
+    write_json(manifest_path, manifest_data, indent=2, ensure_ascii=False)
 
 def prune_empty_arrays(data):
     """

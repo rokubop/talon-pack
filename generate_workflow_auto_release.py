@@ -158,8 +158,8 @@ def generate_workflow(package_dir: str):
         return
 
     os.makedirs(workflow_dir, exist_ok=True)
-    with open(workflow_path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(content)
+    from file_utils import write_text
+    write_text(workflow_path, content)
     if existing_content:
         print(f"  {filename}: updated")
         print(format_diff_output(diff_output))

@@ -64,8 +64,8 @@ def add_version_action_to_manifest(manifest_path: str, action_name: str) -> None
         manifest['contributes']['actions'].append(version_action)
         manifest['contributes']['actions'].sort()
 
-        with open(manifest_path, 'w', encoding='utf-8') as f:
-            json.dump(manifest, f, indent=2)
+        from file_utils import write_json
+        write_json(manifest_path, manifest, indent=2)
 
 def generate_version_action(package_dir: str, force: bool = False, dry_run: bool = False, verbose: bool = False, alt_manifest_path: str = None) -> None:
     """Generate version action file for a package"""
@@ -344,13 +344,13 @@ app.register("ready", validate_dependencies)
 
         # Compare and show diff or "no changes"
         from diff_utils import diff_text, format_diff_output, status_no_change, status_created
+        from file_utils import write_text
 
         has_changes, diff_output = diff_text(existing_content, version_file_content, "_version.py")
 
         if not version_file_exists:
             # New file - always write
-            with open(version_file_path, 'w', encoding='utf-8') as f:
-                f.write(version_file_content)
+            write_text(version_file_path, version_file_content)
             if action_name:
                 add_version_action_to_manifest(manifest_path, action_name)
             print(status_created("_version.py"))
@@ -359,8 +359,7 @@ app.register("ready", validate_dependencies)
             print(format_diff_output(new_diff))
         elif has_changes:
             # Existing file with changes - show diff and write
-            with open(version_file_path, 'w', encoding='utf-8') as f:
-                f.write(version_file_content)
+            write_text(version_file_path, version_file_content)
             print(f"_version.py:")
             print(format_diff_output(diff_output))
         else:
